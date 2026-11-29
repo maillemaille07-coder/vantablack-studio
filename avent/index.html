@@ -282,6 +282,11 @@ body header.top,body h1,body .sub,body .pips24,body .logo,body .status,body .zon
 .art img.photo.prod{filter:none;transform:scale(1.38);object-position:50% 69%;background:#f4f5f6}
 .dl{display:block;margin-top:.5em;padding:.6em;border:.14em solid var(--ink);background:var(--ink);color:var(--card);text-align:center;text-decoration:none;font-size:.9em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;position:relative;z-index:5}
 .pc.faceup{cursor:pointer}
+/* iPhone (Safari) : le « ? » du dos transparaissait sur la carte retournée */
+.face{-webkit-backface-visibility:hidden}
+.face.back>*{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.pc.faceup .face.back{visibility:hidden;transition:visibility 0s .4s}
+.mcard.recto .face.back{visibility:hidden}
 .art img.photo.prod.gray{filter:grayscale(1) contrast(1.1)}
 .navr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 header.top .shop{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:#fff;background:#0b0b0c;border:2px solid #0b0b0c;padding:10px 16px;box-shadow:4px 4px 0 #fff,4px 4px 0 2px #0b0b0c;transition:transform .12s,background .12s,color .12s}
@@ -619,6 +624,7 @@ function physLoop(now){
   if(!PH.mid&&PH.T.fy===180&&PH.S.fy>90){ PH.mid=true; flipFX(); }
   const S=PH.S;
   mcEl.style.transform=`translate3d(${S.x}px,${S.y}px,0) rotate(${S.r}deg) scale(${S.s}) rotateX(${S.tx}deg) rotateY(${S.fy+S.ty}deg)`;
+  mcEl.classList.toggle("recto",Math.cos((S.fy+S.ty)*Math.PI/180)<0);   // carte côté face : le dos est masqué
   PH.raf=requestAnimationFrame(physLoop);
 }
 function fxCenter(){ const r=mcEl.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; }
@@ -734,7 +740,7 @@ function viewCard(d){
   mcEl.querySelector(".back").innerHTML=backHTML(d,false);
   const mf=$("mfront"); mf.className=frontClass(p,d); mf.innerHTML=frontHTML(p,d,true);
   $("mhint").textContent=TIERS[tierOf(p)].name; mcEl.style.setProperty("--glow",TIERS[tierOf(p)].glow);
-  mcEl.className="mcard phys"; mcEl.style.transform="rotateY(180deg)";
+  mcEl.className="mcard phys recto"; mcEl.style.transform="rotateY(180deg)";
   $("modal").classList.add("show"); $("close").classList.add("show");
 }
 /* glisser la carte du dessus */
